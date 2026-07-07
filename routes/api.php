@@ -41,8 +41,9 @@ Route::get('products/{id}/favorite_show',[ProductController::class,'getFavoriteP
 
 // عرض تفاصيل المنتج
 Route::get('/products/{product}', [ProductController::class, 'showProduct']);
-Route::middleware(['auth:sanctum','throttle:20,1'])
+Route::middleware(['auth:sanctum'])
     ->post('/cart/add/{productId}', [CartItemsController::class, 'addToCart']);
+
 
 //Route::post('/cart/{productId}', [CartItemsController::class, 'addToCart'])->middleware('auth:sanctum');
 Route::get('/cart', [CartItemsController::class, 'showCart'])->middleware('auth:sanctum');
@@ -54,11 +55,12 @@ Route::delete('/cart/{cartItemId}', [CartItemsController::class, 'deleteCartItem
 
 Route::get('/orders', [OrderController::class, 'index'])->middleware('auth:sanctum'); // لمعاينة جميع الطلبات
 //Route::post('/orders', [OrderController::class, 'storeOrder'])->middleware('auth:sanctum'); // لإنشاء طلب جديد
-Route::middleware('auth:sanctum','throttle:20,1')->post('/order', [OrderController::class, 'storeOrder']);
+Route::middleware('auth:sanctum')->post('/order', [OrderController::class, 'storeOrder']);
+
 Route::middleware('auth:sanctum','throttle:10,1')->post('/order/cancel/{id}', [OrderController::class, 'cancelOrder']);
 
 //Route::get('/orders/{order}/cancel', [OrderController::class, 'cancelOrder'])->middleware('auth:sanctum'); // لإلغاء طلب معين
-Route::middleware('auth:sanctum','throttle:10,1')->post('/order/update/{id}', [OrderController::class, 'updateOrder']);
+Route::middleware('auth:sanctum')->post('/order/update/{id}', [OrderController::class, 'updateOrder']);
 
 //Route::put('/orders/{orderId}', [OrderController::class, 'updateOrder'])->middleware('auth:sanctum');
 Route::patch('/orders/{orderId}/confirm', [OrderController::class, 'confirmOrder'])->middleware('auth:sanctum');
@@ -90,4 +92,23 @@ Route::get('/daily-reports', function () {
         'message' => '10 Jobs dispatched successfully'
     ]);
 
+});
+Route::post('/test-stock/{product}', function (\App\Models\Product $product) {
+
+    $product->safeDecrementStock(1);
+
+    return response()->json([
+        'stock' => $product->fresh()->stock_quantity
+    ]);
+});
+Route::get('/reset-stock', function () {
+
+    \App\Models\Product::where('id', 1)
+        ->update([
+            'stock_quantity' => 20
+        ]);
+
+    return response()->json([
+        'message' => 'Stock Reset Successfully'
+    ]);
 });

@@ -36,6 +36,22 @@ public function safeDecrementStock($quantity)
     });
 }
 
+    public function updateWithOptimisticLock(array $attributes)
+{
+    $currentUpdatedAt = $this->updated_at;
+
+    $updated = self::where('id', $this->id)
+        ->where('updated_at', $currentUpdatedAt)
+        ->update($attributes);
+
+    if ($updated === 0) {
+        throw new \Exception("Optimistic Locking Conflict: Product was updated by another user.");
+    }
+
+    return $this->fresh();
+}
+
+
 
 
     // public function getStockQuantityAttribute($value)
